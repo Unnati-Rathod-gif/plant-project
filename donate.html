@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Plant Donation Encyclopedia</title>
+
+    <!-- Font Awesome CDN -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css"
+    />
+    <script src="https://kit.fontawesome.com/a076d05399.js"></script>
+    <!-- Include EmailJS SDK -->
+    <script
+      type="text/javascript"
+      src="https://cdn.emailjs.com/dist/email.min.js"
+    ></script>
+    <script type="text/javascript">
+      (function () {
+        emailjs.init("JCE2u3EiYhM2cYUYL"); // Replace with your EmailJS public key
+      })();
+    </script>
+    <style>
+      /* Global Styles */
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: url("bgimg.jpg") no-repeat center center fixed;
+        background-size: cover;
+        height: 100vh;
+        overflow-y: auto;
+      }
+
+      /* Header Styles */
+      .header {
+        display: flex;
+        align-items: center;
+        padding: 5px;
+        position: absolute; /* Changed to absolute */
+        top: 0;
+        left: 0;
+        right: 0;
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(5px);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .header img {
+        width: 90px;
+        height: 50px;
+        margin-right: 10px;
+      }
+
+      .header h1 {
+        font-size: 22px;
+        color: #60a72d;
+        text-align: center;
+        margin-left: 300px;
+      }
+
+      /* Container and Form Styles */
+      .container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: calc(
+          100vh - 50px
+        ); /* Adjusted to take header height into account */
+        padding: 50px;
+        margin-top: 70px; /* Ensure this matches the height of the header */
+      }
+
+      .popup {
+        background-color: rgba(255, 255, 255, 0.8);
+        padding: 20px;
+        border-radius: 10px;
+        max-width: 100%;
+        width: 100%;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .popup form {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+
+      .form_control {
+        flex: 1 1 48%;
+        margin-bottom: 10px;
+      }
+
+      label {
+        display: block;
+        font-weight: bold;
+        font-size: 13px;
+        margin-bottom: 5px;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        max-width: 270px;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+      }
+
+      .imgholder {
+        flex: 1 1 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+
+      .img {
+        width: 180px;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 5px;
+      }
+
+      .upload {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border: 2px dashed #28a745;
+        width: 110px;
+        height: 110px;
+        cursor: pointer;
+        position: relative;
+        border-radius: 5px;
+      }
+
+      .upload i {
+        font-size: 78px;
+        color: #28a745;
+      }
+
+      /* Button Styles */
+      .button-container {
+        display: flex;
+        justify-content: center;
+        margin-top: 5px;
+        margin-left: 130px;
+        flex-wrap: wrap;
+      }
+
+      .button-container .submitBtn {
+        margin: 0 10px;
+        padding: 12px 25px;
+        border: none;
+        font-size: larger;
+        background-color: #28a745;
+        color: white;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        width: 170px;
+        text-align: center;
+      }
+
+      .button-container .submitBtn:hover {
+        background-color: #218838;
+      }
+
+      .button-container .saveBtn {
+        background-color: #007bff;
+      }
+
+      .button-container .saveBtn:hover {
+        background-color: #0056b3;
+      }
+
+      /* Modal Styles */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.5);
+      }
+
+      .modal-content {
+        background-color: #fefefe;
+        margin: 5% auto;
+        padding: 20px;
+        border: 1px solid #888;
+        width: 80%;
+        max-width: 1000px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+
+      .modal-details {
+        text-align: left;
+        width: 60%;
+        font-size: medium;
+        word-wrap: break-word;
+        padding-right: 20px;
+      }
+
+      .modal-img {
+        max-width: 250px;
+        height: 350px;
+        margin-right: 20px;
+        margin-top: 0;
+        border-radius: 5px;
+        flex-shrink: 0;
+      }
+
+      .close {
+        color: #aaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+      }
+
+      .close:hover,
+      .close:focus {
+        color: black;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      /* Responsive Styles */
+      @media (max-width: 768px) {
+        body {
+          background: url("bgimg.jpg") no-repeat center center fixed;
+          background-size: cover;
+          height: 100vh;
+          overflow-y: auto;
+        }
+
+        .container {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          height: calc(100vh - 50px); /* Updated to maintain responsiveness */
+          padding: 60px;
+          margin-top: 120px; /* Ensure this remains consistent */
+          flex-direction: column;
+        }
+
+        .imgholder {
+          flex: 1 1 100%;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 10px;
+          flex-wrap: wrap;
+        }
+
+        .form_control {
+          flex: 1 1 100%;
+        }
+
+        .header {
+          padding: 6px;
+        }
+
+        .header h1 {
+          font-size: 18px;
+          color: #60a72d;
+          margin-left: 0;
+          text-align: center;
+          padding: 10px;
+          text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .popup {
+          margin-top: 300px;
+          width: 100%;
+          margin-left: 10px;
+          padding: 40px;
+        }
+
+        .img {
+          width: 120px;
+          height: 120px;
+        }
+
+        .modal-content {
+          background-color: #fefefe;
+          margin: 15% auto;
+          padding: 10px;
+          border: 1px solid #888;
+          margin-top: 40px;
+          width: 90%;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+        }
+
+        .modal-details {
+          width: 100%;
+          font-size: small;
+          text-align: center;
+          margin-top: 20px;
+        }
+
+        .modal-img {
+          max-width: 100px;
+          height: auto;
+          margin-top: 20px;
+          border-radius: 5px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .button-container {
+          justify-content: center;
+          margin-left: 0;
+        }
+
+        .button-container .submitBtn {
+          width: 200px;
+          padding: 12px 20px;
+          margin: 10px 5px;
+        }
+
+        .button-container .submitBtn {
+          padding: 12px 15px;
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div>
+      <div class="header">
+        <!-- <img src="logoheade.png" alt="Logo" style="width: 200px; height: 70px;">  -->
+        <h1></h1>
+      </div>
+
+      <div class="container">
+        <div class="popup">
+          <form id="myForm">
+            <!-- User Details Section -->
+            <div class="form_control">
+              <label for="fullname">Full Name:</label>
+              <input
+                type="text"
+                name="fullname"
+                id="fullname"
+                placeholder="Enter your full name"
+                required
+              />
+            </div>
+            <div class="form_control">
+              <label for="email">Email:</label>
+              <input
+                type="email"
+                name="email"
+                id="email"
+                placeholder="Enter your email"
+                required
+              />
+            </div>
+            <div class="form_control">
+              <label for="address">Address:</label>
+              <input
+                type="text"
+                name="address"
+                id="address"
+                placeholder="Andheri (W), Mumbai-53, Maharashtra"
+                required
+              />
+            </div>
+
+            <!-- Image Upload Section -->
+            <div class="imgholder">
+              <label for="uploadimg" class="upload">
+                <input
+                  type="file"
+                  id="uploadimg"
+                  name="uploadimg"
+                  class="picture"
+                  accept="image/*"
+                  required
+                  style="display: none"
+                />
+                <i class="fa-solid fa-camera"></i>
+              </label>
+              <img
+                src="plantcam.jpg"
+                alt="Image Preview"
+                class="img"
+                id="imagePreview"
+              />
+            </div>
+
+            <!-- Plant Information Section -->
+            <div class="form_control">
+              <label for="plantname">Plant Name:</label>
+              <input
+                type="text"
+                name="plantname"
+                id="plantname"
+                placeholder="Enter plant name"
+                required
+              />
+            </div>
+            <div class="form_control">
+              <label for="scientificname">Scientific Name:</label>
+              <input
+                type="text"
+                name="scientificname"
+                id="scientificname"
+                placeholder="Enter scientific name"
+                required
+              />
+            </div>
+            <div class="form_control">
+              <label for="type">Type:</label>
+              <input
+                type="text"
+                name="type"
+                id="type"
+                placeholder="Enter type"
+                required
+              />
+            </div>
+            <div class="form_control">
+              <label for="height">Height (meters):</label>
+              <select name="height" id="height" required>
+                <option value="" disabled selected>Select height</option>
+                <option value="0-5">0-5 meters</option>
+                <option value="6-10">6-10 meters</option>
+                <option value="11-20">11-20 meters</option>
+                <option value="21-30">21-30 meters</option>
+                <option value="31-40">31-40 meters</option>
+                <option value="41-50">41-50 meters</option>
+                <option value="51 & Above">51 & Above</option>
+              </select>
+            </div>
+            <div class="form_control">
+              <label for="age">Lifespan:</label>
+              <select name="age" id="age" required>
+                <option value="" disabled selected>Select Lifespan</option>
+                <option value="0-10">0-10 years</option>
+                <option value="11-20">11-20 years</option>
+                <option value="21-30">21-30 years</option>
+                <option value="31-40">31-40 years</option>
+                <option value="41-50">41-50 years</option>
+                <option value="51 & Above">51 & Above</option>
+              </select>
+            </div>
+            <div class="form_control">
+              <label for="description">Description:</label>
+              <textarea
+                name="description"
+                id="description"
+                rows="4"
+                placeholder="Enter a brief description..."
+                required
+              ></textarea>
+            </div>
+
+            <!-- Button container for Save and Submit buttons -->
+            <div class="button-container">
+              <button type="button" id="saveBtn" class="submitBtn">Save</button>
+              <button type="button" id="sendEmailBtn" class="submitBtn">
+                Submit
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <!-- Modal -->
+    <div id="myModal" class="modal">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <div class="modal-details">
+          <h1 style="color: #28a745; text-align: center; font-size: 25px">
+            Thanks for Donating a "Treasure". Welcome to the team!
+          </h1>
+          <h2>Submitted Details</h2>
+          <p><strong>Full Name:</strong> <span id="modalFullName"></span></p>
+          <p><strong>Email:</strong> <span id="modalEmail"></span></p>
+          <p><strong>Address:</strong> <span id="modalAddress"></span></p>
+          <p><strong>Plant Name:</strong> <span id="modalPlantName"></span></p>
+          <p>
+            <strong>Scientific Name:</strong>
+            <span id="modalScientificName"></span>
+          </p>
+          <p><strong>Type:</strong> <span id="modalType"></span></p>
+          <p><strong>Height:</strong> <span id="modalHeight"></span></p>
+          <p><strong>Lifespan:</strong> <span id="modalAge"></span></p>
+          <p>
+            <strong>Description:</strong> <span id="modalDescription"></span>
+          </p>
+        </div>
+        <img id="modalImage" class="modal-img" src="" alt="Image Preview" />
+      </div>
+    </div>
+
+    <script>
+      // EmailJS setup
+      const sendEmailBtn = document.getElementById("sendEmailBtn");
+      sendEmailBtn.onclick = function (e) {
+        e.preventDefault();
+
+        const formData = {
+          fullname: document.getElementById("fullname").value,
+          email: document.getElementById("email").value,
+          address: document.getElementById("address").value,
+          plantname: document.getElementById("plantname").value,
+          scientificname: document.getElementById("scientificname").value,
+          type: document.getElementById("type").value,
+          height: document.getElementById("height").value,
+          age: document.getElementById("age").value,
+          description: document.getElementById("description").value,
+        };
+
+        // Send email using EmailJS
+        emailjs.send("sahil_rajpure1511", "template_s3lotb9", formData).then(
+          function (response) {
+            // Show success message
+            alert(
+              `Thanks for submitting the details, ${formData.fullname}! We will reply to you via email.`
+            );
+            document.getElementById("myForm").reset();
+          },
+          function (error) {
+            console.error("Failed to send email:", error);
+            alert(
+              "There was an error sending your message. Please try again later."
+            );
+          }
+        );
+      };
+
+      const form = document.getElementById("myForm");
+      const imageInput = document.getElementById("uploadimg");
+      const imagePreview = document.getElementById("imagePreview");
+      const modal = document.getElementById("myModal");
+      const modalImage = document.getElementById("modalImage");
+      const modalFullName = document.getElementById("modalFullName");
+      const modalEmail = document.getElementById("modalEmail");
+      const modalAddress = document.getElementById("modalAddress");
+      const modalPlantName = document.getElementById("modalPlantName");
+      const modalScientificName = document.getElementById(
+        "modalScientificName"
+      );
+      const modalType = document.getElementById("modalType");
+      const modalHeight = document.getElementById("modalHeight");
+      const modalAge = document.getElementById("modalAge");
+      const modalDescription = document.getElementById("modalDescription");
+      const closeModal = document.getElementsByClassName("close")[0];
+      const saveBtn = document.getElementById("saveBtn");
+
+      // Image preview
+      imageInput.addEventListener("change", function () {
+        const file = this.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function () {
+            imagePreview.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+
+      // Save button event
+      saveBtn.addEventListener("click", function () {
+        modalFullName.textContent = document.getElementById("fullname").value;
+        modalEmail.textContent = document.getElementById("email").value;
+        modalAddress.textContent = document.getElementById("address").value;
+        modalPlantName.textContent = document.getElementById("plantname").value;
+        modalScientificName.textContent =
+          document.getElementById("scientificname").value;
+        modalType.textContent = document.getElementById("type").value;
+        modalHeight.textContent = document.getElementById("height").value;
+        modalAge.textContent = document.getElementById("age").value;
+        modalDescription.textContent =
+          document.getElementById("description").value;
+        modalImage.src = imagePreview.src;
+        modal.style.display = "block";
+      });
+
+      // Close modal
+      closeModal.onclick = function () {
+        modal.style.display = "none";
+      };
+
+      // Close modal if clicked outside
+      window.onclick = function (event) {
+        if (event.target == modal) {
+          modal.style.display = "none";
+        }
+      };
+    </script>
+  </body>
+</html>
